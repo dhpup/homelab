@@ -123,3 +123,9 @@ persistence:
     hostPathType: Directory
     globalMounts:
       - path: /tv
+  tcache:
+    type: hostPath
+    hostPath: /homelab-storage/.tdarr-cache
+    hostPathType: Directory
+    globalMounts:
+      - path: /tdarr-cache
