@@ -1,0 +1,85 @@
+defaultPodOptions:
+  securityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    fsGroup: 0
+
+configMaps:
+  configini:
+    enabled: true
+    includeInChecksum: true
+    data:
+      config.ini: |
+        [tdarr]
+        address = tdarr-main
+        port = 8265
+        ssl = false
+        api_key = none
+
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: ghcr.io/deathbybandaid/tdarr_inform
+          tag: latest
+          digest: sha256:b8ec56782e5d51bc7f190d23118e5a495351ad331f361a666e223227239d7afb
+          pullPolicy: IfNotPresent
+        env:
+          TZ: America/Toronto
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: 5004
+              initialDelaySeconds: 0
+              timeoutSeconds: 5
+              periodSeconds: 5
+              failureThreshold: 60
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: 5004
+              initialDelaySeconds: 0
+              timeoutSeconds: 5
+              periodSeconds: 10
+
+service:
+  main:
+    controller: main
+    primary: true
+    ports:
+      http:
+        port: 5004
+
+ingress:
+  main:
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: mkcert
+    hosts:
+      - host: tdarr-inform.homelab.local
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: main
+              port: http
+    tls:
+      - secretName: tdarr-inform.homelab.local
+        hosts:
+          - tdarr-inform.homelab.local
+
+persistence:
+  config:
+    type: configMap
+    identifier: configini
+    defaultMode: 0644
+    globalMounts:
+      - path: /config

@@ -72,6 +72,7 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 | [recyclarr](https://recyclarr.dev/) v8.8.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
 | [sonarr](https://sonarr.tv/) v5.0.0 | TV series library automation (root: `/homelab-storage/tv`) |
 | [tdarr](https://tdarr.io/) v3.02.00 | Automated media transcoding |
+| [tdarr_inform](https://github.com/deathbybandaid/tdarr_inform) v1.2 | Relays Radarr/Sonarr webhook events to tdarr for post-import processing |
 | [unpackerr](https://github.com/unpackerr/unpackerr) v1.0.0 | Unpacks completed downloads and notifies Radarr/Sonarr |
 
 ## Bootstrapping
@@ -106,6 +107,7 @@ All ingress endpoints use HTTPS with mkcert-issued certificates.
 | Bazarr | `https://bazarr.homelab.local` |
 | Prowlarr | `https://prowlarr.homelab.local` |
 | Tdarr | `https://tdarr.homelab.local` |
+| Tdarr-Inform | `https://tdarr-inform.homelab.local` |
 
 Initial ArgoCD admin password:
 

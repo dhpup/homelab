@@ -111,3 +111,15 @@ persistence:
     retain: true
     globalMounts:
       - path: /app/server
+  movies:
+    type: hostPath
+    hostPath: /homelab-storage/movies
+    hostPathType: Directory
+    globalMounts:
+      - path: /movies
+  tv:
+    type: hostPath
+    hostPath: /homelab-storage/tv
+    hostPathType: Directory
+    globalMounts:
+      - path: /tv
