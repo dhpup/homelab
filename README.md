@@ -49,7 +49,7 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 | [k8s-gateway](https://github.com/ori-edge/k8s_gateway) v1.8.2 | CoreDNS plugin — resolves `*.homelab.local` from Ingress/Service resources |
 | [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) v88.6.1 | Observability — Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics |
 | [loki](https://grafana.com/oss/loki/) v7.3.0 | Log aggregation (single-binary, filesystem storage, 14-day retention) |
-| [alloy](https://grafana.com/docs/alloy/) v1.12.1 | DaemonSet log collector — ships pod logs to Loki (Promtail successor) |
+| [alloy](https://grafana.com/docs/alloy/) v1.19.2 | DaemonSet log collector — ships pod logs to Loki (Promtail successor) |
 | [metallb](https://metallb.universe.tf/) v0.16.1 | Bare-metal load balancer (BGP mode, pool `172.19.0.1-50`, in-cluster only) |
 | [traefik](https://traefik.io/) v3.7.12 | Ingress controller (DaemonSet), default IngressClass, HTTP→HTTPS redirect |
 | [sealed-secrets](https://github.com/bitnami-labs/sealed-secrets) v2.19.3 | Encrypts secrets for safe storage in Git |
@@ -58,22 +58,22 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 
 | App | Description |
 |-----|-------------|
-| [seerr](https://seerr.dev/) v3.5.1 | Media request portal and discovery (Overseerr/Jellyseerr successor) |
-| [doplarr](https://github.com/activexray/doplarr_rs) v4.6.0 | Discord slash-command bot for requesting movies and TV shows via Seerr |
+| [seerr](https://seerr.dev/) v3.5.2 | Media request portal and discovery (Overseerr/Jellyseerr successor) |
+| [doplarr](https://github.com/activexray/doplarr_rs) v4.7.0 | Discord slash-command bot for requesting movies and TV shows via Seerr |
 
 ### Internal
 
 | App | Description |
 |-----|-------------|
 | [bazarr](https://www.bazarr.media/) v1.6.2 | Automatic subtitle management |
-| [maintainerr](https://github.com/Maintainerr/Maintainerr) v3.31.0 | Rule-based media cleanup and rotation for Plex/Jellyfin libraries |
-| [prowlarr](https://prowlarr.com/) v2.6.5 | Indexer manager — syncs indexers to Radarr and Sonarr |
-| [radarr](https://radarr.video/) v7.0.0 | Movie library automation (root: `/homelab-storage/movies`) |
-| [recyclarr](https://recyclarr.dev/) v8.8.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
+| [maintainerr](https://github.com/Maintainerr/Maintainerr) v3.34.0 | Rule-based media cleanup and rotation for Plex/Jellyfin libraries |
+| [prowlarr](https://prowlarr.com/) v3.1.0 | Indexer manager — syncs indexers to Radarr and Sonarr |
+| [radarr](https://radarr.video/) v7.1.0 | Movie library automation (root: `/homelab-storage/movies`) |
+| [recyclarr](https://recyclarr.dev/) v9.0.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
 | [sonarr](https://sonarr.tv/) v5.0.0 | TV series library automation (root: `/homelab-storage/tv`) |
-| [tdarr](https://tdarr.io/) v3.02.00 | Automated media transcoding |
+| [tdarr](https://tdarr.io/) v3.12.00 | Automated media transcoding |
 | [tdarr_inform](https://github.com/deathbybandaid/tdarr_inform) v1.2 | Relays Radarr/Sonarr webhook events to tdarr for post-import processing |
-| [unpackerr](https://github.com/unpackerr/unpackerr) v1.0.0 | Unpacks completed downloads and notifies Radarr/Sonarr |
+| [unpackerr](https://github.com/unpackerr/unpackerr) v1.1.0 | Unpacks completed downloads and notifies Radarr/Sonarr |
 
 ## Bootstrapping
 
@@ -163,7 +163,7 @@ kubectl -n recyclarr create job --from=cronjob/recyclarr recyclarr-manual
 kubectl -n recyclarr logs job/recyclarr-manual
 ```
 
-> Running `8.7.2`. Earlier 8.x releases defaulted their config-templates source to the upstream `v8` branch, whose includes registry was empty (breaking every templated include) — that branch was merged into `master` (2026-08-07) and deleted, so 8.x works out of the box now.
+> Running `9.0.0`. (Historical: earlier 8.x releases defaulted their config-templates source to the upstream `v8` branch, whose includes registry was empty — that branch was merged into `master` 2026-08-07 and deleted, so 8.x/9.x work out of the box.)
 
 ## Monitoring
 

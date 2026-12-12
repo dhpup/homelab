@@ -1,9 +1,8 @@
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:
-  # Name kept as "bgp-pool" for continuity (referenced by tdarr and
-  # k8s-gateway address-pool annotations); the cluster now advertises via
-  # L2, not BGP — renaming in place isn't safe as two pools with the same
+  # Name kept as "bgp-pool" for continuity — the cluster advertises via L2,
+  # not BGP, and renaming in place isn't safe as two pools with the same
   # CIDR can't coexist during an Argo sync.
   name: bgp-pool
 spec:

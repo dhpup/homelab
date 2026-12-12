@@ -65,16 +65,6 @@ service:
     ports:
       http:
         port: 8265
-  server:
-    controller: main
-    type: LoadBalancer
-    annotations:
-      metallb.io/address-pool: bgp-pool
-    externalTrafficPolicy: Local
-    ports:
-      controller:
-        port: 8266
-        protocol: TCP
 
 ingress:
   main:
