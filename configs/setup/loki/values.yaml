@@ -22,7 +22,10 @@ loki:
     # Accept backfilled logs up to the full retention window. Default is 168h (7d),
     # which makes Loki 400-reject the historical entries Alloy replays on startup.
     reject_old_samples: true
-    reject_old_samples_max_age: 336h
+    # TEMPORARY (2026-12-12): raised 336h -> 90d to drain Alloy's stuck backlog
+    # replay of Oct-26 pod log history (batches 400'd forever, dropping current
+    # logs too). Revert to 336h once Alloy's "dropping data" errors stop.
+    reject_old_samples_max_age: 90d
   compactor:
     retention_enabled: true
     delete_request_store: filesystem
