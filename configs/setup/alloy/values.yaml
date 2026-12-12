@@ -15,6 +15,17 @@ alloy:
     # steady state. 128Mi OOMKilled it on this cluster; 512Mi rides out the burst.
     limits:
       memory: 512Mi
+  # NOTE (2026-12-12): all 4 DaemonSet replicas tail every pod cluster-wide.
+  # Verified benign: Loki's ingester dedupes identical (stream, timestamp,
+  # line) tuples, so ingestion is 1x with zero duplication or loss. Cost is
+  # ~3x redundant log reads (a fraction of a Mbps on this cluster) and
+  # extra tailer lifecycle churn. Per-node scoping was evaluated and is NOT
+  # possible with static config on alloy v1.19.x: `alloy run` has no env-var
+  # expansion of the config file (--config.expand-env exists only on the
+  # legacy static-config loader, not the run subcommand — verified against
+  # source and a live test pod), and no --log.level flag. The only feasible
+  # approaches (initContainer config rendering, 4 node-pinned apps) add
+  # fragility to the logging pipeline for no measurable gain. Left as-is.
   configMap:
     content: |-
       discovery.kubernetes "pods" {
