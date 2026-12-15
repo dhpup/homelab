@@ -26,7 +26,7 @@ controllers:
           digest: sha256:b8ec56782e5d51bc7f190d23118e5a495351ad331f361a666e223227239d7afb
           pullPolicy: IfNotPresent
         env:
-          TZ: America/Toronto
+          TZ: UTC
         probes:
           startup:
             enabled: true

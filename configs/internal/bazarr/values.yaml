@@ -15,7 +15,7 @@ controllers:
         env:
           PUID: "0"
           PGID: "0"
-          TZ: America/Toronto
+          TZ: UTC
 
 service:
   main:

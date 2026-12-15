@@ -13,7 +13,7 @@ controllers:
           tag: 3.34.0
           pullPolicy: IfNotPresent
         env:
-          TZ: America/Toronto
+          TZ: UTC
 
 service:
   main:

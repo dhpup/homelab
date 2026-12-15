@@ -23,7 +23,7 @@ controllers:
           pullPolicy: IfNotPresent
         command: ["recyclarr", "sync"]
         env:
-          TZ: America/Toronto
+          TZ: UTC
         envFrom:
           - secretRef:
               name: recyclarr-secret

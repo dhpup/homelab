@@ -19,7 +19,7 @@ controllers:
           tag: 3.12.00
           pullPolicy: IfNotPresent
         env:
-          TZ: America/Toronto
+          TZ: UTC
           PUID: "0"
           PGUID: "0"
           THREADS_WORKER_INIT_TIMEOUT: "200000"
@@ -43,7 +43,7 @@ controllers:
           tag: 3.12.00
           pullPolicy: IfNotPresent
         env:
-          TZ: America/Toronto
+          TZ: UTC
           PUID: "0"
           PGUID: "0"
           THREADS_WORKER_INIT_TIMEOUT: "200000"
