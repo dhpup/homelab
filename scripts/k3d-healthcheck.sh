@@ -85,6 +85,53 @@ get_notready_nodes() {
     kubectl get nodes --no-headers 2>/dev/null | grep "NotReady" | awk '{print $1}'
 }
 
+# Function to fix the k3d loadbalancer proxy config (values.yaml) in the serverlb container
+# Known k3d v5.9.0 bug (pkg/client/loadbalancer.go, loadbalancerAddPortConfigs): when nodes
+# are added to an existing port entry, each node is appended once per non-matching existing
+# entry (duplicates), and agent nodes get added to the 6443 API upstream although only
+# server nodes run the API server. The corrupt file persists in the serverlb container
+# across reboots and confd re-renders it on every start, so every kubectl call via
+# 127.0.0.1:60070 logs "connection refused" error+warning pairs for the dead agent upstreams.
+# This idempotently rewrites values.yaml: dedupe all node lists, keep only *-server-* nodes
+# for 6443 (matches k3d's own LoadbalancerGenerateConfig). confd detects the change (new
+# inode via temp file + mv) and reloads nginx only after validating with nginx -T, so this
+# cannot break the proxy. No-op when the config is already clean.
+fix_lb_proxy_config() {
+    local container="k3d-${CLUSTER_NAME}-serverlb"
+    docker ps --format "{{.Names}}" | grep -qx "$container" || return 0
+
+    local current fixed
+    current=$(docker exec "$container" cat /etc/confd/values.yaml 2>/dev/null)
+    [ -n "$current" ] || return 0
+
+    fixed=$(printf '%s\n' "$current" | awk '
+        /^ports:$/    { inports=1; print; next }
+        /^settings:$/ { inports=0; print; next }
+        !inports     { print; next }
+        /^  [0-9A-Za-z.]+:$/ { print; cur=$0; sub(/:$/,"",cur); sub(/^ +/,"",cur); seen=""; next }
+        /^  - / {
+            name=$2
+            if (cur=="6443.tcp" && name !~ /-server-/) next
+            if (index(seen, name) > 0) next
+            seen = seen " " name
+            print
+        }')
+    [ -n "$fixed" ] || return 0
+
+    if [ "$fixed" != "$current" ]; then
+        if docker exec -i "$container" sh -c 'cat > /tmp/values.yaml.new && mv -f /tmp/values.yaml.new /etc/confd/values.yaml' <<< "$fixed" 2>/dev/null; then
+            log "Fixed k3d LB proxy config (deduped upstreams, 6443 -> servers only)"
+            sleep 3
+            if [ "$(docker exec "$container" cat /etc/confd/values.yaml 2>/dev/null)" != "$fixed" ]; then
+                log "WARNING: LB proxy config did not stick after write"
+            fi
+        else
+            log "ERROR: Failed to write LB proxy config"
+        fi
+    fi
+    return 0
+}
+
 # Function to fix flannel public-ip annotations after IP drift
 # After a machine restart, Docker may assign different IPs to containers.
 # Flannel stores the node's public-ip in an annotation; if it doesn't match
@@ -223,6 +270,9 @@ if ! k3d cluster get "$CLUSTER_NAME" &>/dev/null; then
     log "ERROR: Cluster '$CLUSTER_NAME' not found"
     exit 1
 fi
+
+# Fix k3d LB proxy config (idempotent; see fix_lb_proxy_config)
+fix_lb_proxy_config
 
 # Ensure we're on the correct kubectl context
 if ! ensure_context; then
