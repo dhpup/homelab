@@ -17,8 +17,11 @@ configs/
   external/                 # Helm values and manifests for external apps
   internal/                 # Helm values and manifests for internal apps
 scripts/
-  k3d-healthcheck.sh        # Cluster health check and flannel IP drift recovery
-  pvc-backup.sh             # Back up and restore PVC data
+  k3d-healthcheck.sh        # Cluster health check; repairs flannel IP drift and corrupted k3d LB proxy upstreams
+  pvc-backup.sh             # Back up and restore PVC data (cold backups; pauses the ArgoCD controller)
+k3d-bootstrap/
+  k3d-config.yaml           # k3d cluster definition (nodes, serverlb port mappings)
+  com.homelab.k3d-healthcheck.plist  # LaunchAgent running the health check on cluster restart
 ```
 
 ## ArgoCD Model
@@ -65,15 +68,15 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 
 | App | Description |
 |-----|-------------|
-| [bazarr](https://www.bazarr.media/) v1.6.2 | Automatic subtitle management |
+| [bazarr](https://www.bazarr.media/) v1.6.3 | Automatic subtitle management |
 | [maintainerr](https://github.com/Maintainerr/Maintainerr) v3.34.0 | Rule-based media cleanup and rotation for Plex/Jellyfin libraries |
 | [prowlarr](https://prowlarr.com/) v3.1.0 | Indexer manager — syncs indexers to Radarr and Sonarr |
-| [radarr](https://radarr.video/) v7.1.0 | Movie library automation (root: `/homelab-storage/movies`) |
-| [recyclarr](https://recyclarr.dev/) v9.0.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
+| [radarr](https://radarr.video/) v7.1.1 | Movie library automation (root: `/homelab-storage/movies`) |
+| [recyclarr](https://recyclarr.dev/) v9.1.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
 | [sonarr](https://sonarr.tv/) v5.0.0 | TV series library automation (root: `/homelab-storage/tv`) |
-| [tdarr](https://tdarr.io/) v3.12.00 | Automated media transcoding |
+| [tdarr](https://tdarr.io/) v3.13.00 | Automated media transcoding |
 | [tdarr_inform](https://github.com/deathbybandaid/tdarr_inform) v1.2 | Relays Radarr/Sonarr webhook events to tdarr for post-import processing |
-| [unpackerr](https://github.com/unpackerr/unpackerr) v1.1.0 | Unpacks completed downloads and notifies Radarr/Sonarr |
+| [unpackerr](https://github.com/unpackerr/unpackerr) v1.1.1 | Unpacks completed downloads and notifies Radarr/Sonarr |
 
 ## Bootstrapping
 
@@ -163,7 +166,7 @@ kubectl -n recyclarr create job --from=cronjob/recyclarr recyclarr-manual
 kubectl -n recyclarr logs job/recyclarr-manual
 ```
 
-> Running `9.0.0`. (Historical: earlier 8.x releases defaulted their config-templates source to the upstream `v8` branch, whose includes registry was empty — that branch was merged into `master` 2026-08-07 and deleted, so 8.x/9.x work out of the box.)
+> Running `9.1.0`. (Historical: earlier 8.x releases defaulted their config-templates source to the upstream `v8` branch, whose includes registry was empty — that branch was merged into `master` 2026-08-07 and deleted, so 8.x/9.x work out of the box.)
 
 ## Monitoring
 
@@ -185,7 +188,7 @@ Remember to add the three new hostnames (`grafana`, `prometheus`, `alertmanager`
 
 ## Cluster Recovery
 
-If the k3d cluster is restarted and nodes lose connectivity (flannel IP drift, stale taints, etc.), `scripts/k3d-healthcheck.sh` detects and corrects flannel annotation mismatches and verifies node readiness. It runs automatically via a macOS LaunchAgent on cluster restart. To trigger it manually:
+If the k3d cluster is restarted and nodes lose connectivity (flannel IP drift, stale taints, etc.), `scripts/k3d-healthcheck.sh` detects and corrects flannel annotation mismatches, verifies node readiness, and repairs the serverlb proxy config corrupted by the k3d v5.9.0 bug (duplicate upstream entries, and agent nodes listed in the 6443 API upstream). It runs automatically via a macOS LaunchAgent on cluster restart. To trigger it manually:
 
 ```bash
 bash scripts/k3d-healthcheck.sh
