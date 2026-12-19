@@ -62,10 +62,6 @@ service:
   main:
     controller: main
     primary: true
-    # app-template 5.x names a lone service after the release ("tdarr") and
-    # suffixes identifiers only when 2+ services exist — pin the name so
-    # tdarr-inform's `address = tdarr-main` reference never breaks.
-    forceRename: tdarr-main
     ports:
       http:
         port: 8265
