@@ -5,6 +5,9 @@ metadata:
 data:
   server.enable.gzip: "true"
   application.namespaces: "argocd"
+  # At info level it logs every trigger check that does NOT fire as "FAILED",
+  # thousands of lines an hour. Real delivery problems are still logged.
+  notificationscontroller.log.level: "warn"
 
 ---
 
