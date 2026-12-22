@@ -17,7 +17,7 @@ spec:
   sources:
   - chart: traefik
     repoURL: https://traefik.github.io/charts
-    targetRevision: 41.4.0
+    targetRevision: 41.7.1
     helm:
       releaseName: traefik
       valueFiles:
