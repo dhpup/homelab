@@ -46,13 +46,13 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 |-----|-------------|
 | [argocd](https://argoproj.github.io/cd/) v3.4.19 | GitOps controller — self-manages from this repo |
 | [cert-manager](https://cert-manager.io/) v1.21.4 | TLS certificates via mkcert (self-signed CA) and Let's Encrypt |
-| [external-secrets](https://external-secrets.io/) v2.10.0 | Syncs secrets from Infisical Cloud into Kubernetes |
+| [external-secrets](https://external-secrets.io/) v2.15.0 | Syncs secrets from Infisical Cloud into Kubernetes |
 | external-secrets-store | Deploys the Infisical `ClusterSecretStore` that backs ESO (plain manifests, no chart) |
 | [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) v88.6.1 | Observability — Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics |
 | [loki](https://grafana.com/oss/loki/) v7.3.0 | Log aggregation (single-binary, filesystem storage, 14-day retention) |
 | [alloy](https://grafana.com/docs/alloy/) v1.19.2 | DaemonSet log collector — ships pod logs to Loki (Promtail successor) |
 | [traefik](https://traefik.io/) v3.7.14 | Ingress controller (DaemonSet), default IngressClass, HTTP→HTTPS redirect |
-| [sealed-secrets](https://github.com/bitnami-labs/sealed-secrets) v2.19.3 | Encrypts secrets for safe storage in Git |
+| [sealed-secrets](https://github.com/bitnami-labs/sealed-secrets) v2.22.0 | Encrypts secrets for safe storage in Git |
 
 ### External
 
