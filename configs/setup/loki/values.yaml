@@ -40,6 +40,8 @@ singleBinary:
   replicas: 1
   persistence:
     enabled: true
+    # Keep the log volume if the StatefulSet is ever deleted or recreated
+    enableStatefulSetAutoDeletePVC: false
     storageClass: local-path
     size: 10Gi
   resources:
