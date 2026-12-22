@@ -18,8 +18,10 @@ spec:
       - ServerSideApply=true
   sources:
   - chart: loki
-    repoURL: https://grafana.github.io/helm-charts
-    targetRevision: 7.3.0
+    # The grafana/helm-charts chart is Enterprise-only since March 2026; the
+    # open-source chart lives here now.
+    repoURL: https://grafana-community.github.io/helm-charts
+    targetRevision: 22.6.0
     helm:
       valueFiles:
       - $values/configs/setup/loki/values.yaml

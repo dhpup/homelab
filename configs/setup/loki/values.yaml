@@ -1,6 +1,6 @@
 # Single-binary Loki for a homelab: one process, filesystem storage, no object
 # store, no caches. Keeps the footprint to ~one pod + a small gateway.
-deploymentMode: SingleBinary
+deploymentMode: Monolithic
 
 loki:
   auth_enabled: false
@@ -30,6 +30,10 @@ loki:
     # Accepting old samples lets tailers advance; the one-time historical
     # replay is bounded and trimmed back down by retention (336h) afterwards.
     reject_old_samples: false
+  # Single instance, so there is no cluster to join. Its own DNS name only
+  # resolves once the pod is Ready; the chart default exits if that join fails.
+  extraMemberlistConfig:
+    abort_if_cluster_join_fails: false
   compactor:
     retention_enabled: true
     delete_request_store: filesystem
@@ -69,6 +73,9 @@ resultsCache:
 # nginx gateway that fronts Loki (this is the datasource URL Grafana/Alloy use).
 gateway:
   enabled: true
+  # Skip the extra access-log exporter container; nothing scrapes it
+  metrics:
+    enabled: false
   resources:
     requests:
       cpu: 10m
@@ -79,10 +86,5 @@ gateway:
 # Trim optional extras that each add a pod.
 lokiCanary:
   enabled: false
-monitoring:
-  selfMonitoring:
-    enabled: false
-    grafanaAgent:
-      installOperator: false
 test:
   enabled: false
