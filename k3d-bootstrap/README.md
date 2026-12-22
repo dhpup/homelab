@@ -52,8 +52,6 @@ This scales down all apps cleanly, backs up every PVC to `~/homelab-pvc-backup/<
 | `prowlarr` | prowlarr | Prowlarr DB + config |
 | `seerr` | seerr | Seerr DB + config |
 | `maintainerr` | maintainerr | Maintainerr DB + config |
-| `tdarr-config` | tdarr | Tdarr config |
-| `tdarr-data` | tdarr | Tdarr server data |
 
 To see existing backups: `./scripts/pvc-backup.sh list`
 

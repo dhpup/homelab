@@ -16,7 +16,7 @@
 # Phase is tracked in the lock dir; if the script is killed mid-run, recover
 # manually:
 #   kubectl scale sts argocd-application-controller -n argocd --replicas=1
-#   for ns in sonarr radarr bazarr prowlarr seerr maintainerr tdarr; do
+#   for ns in sonarr radarr bazarr prowlarr seerr maintainerr; do
 #     kubectl scale deploy -n "$ns" --all --replicas=1; done
 #   rm -rf ~/homelab-pvc-backup/.lock
 
@@ -34,8 +34,6 @@ PVCS=(
   "prowlarr:prowlarr"
   "seerr:seerr"
   "maintainerr:maintainerr"
-  "tdarr:tdarr-config"
-  "tdarr:tdarr-data"
 )
 
 log() {
@@ -110,13 +108,13 @@ scale_apps() {
 
   log "$( [[ $replicas -eq 0 ]] && echo 'Scaling down' || echo 'Scaling up' ) all apps..."
   local failed=""
-  for ns in sonarr radarr bazarr prowlarr seerr maintainerr tdarr; do
+  for ns in sonarr radarr bazarr prowlarr seerr maintainerr; do
     kubectl scale deploy -n "$ns" --all --replicas="$replicas" 2>/dev/null || true
   done
 
   if [[ $replicas -eq 0 ]]; then
     log "Waiting for pods to terminate..."
-    for ns in sonarr radarr bazarr prowlarr seerr maintainerr tdarr; do
+    for ns in sonarr radarr bazarr prowlarr seerr maintainerr; do
       # "no pods" is the success case for a scale-down; only wait if pods exist
       if [[ -n "$(kubectl get pod -n "$ns" --no-headers 2>/dev/null | head -1)" ]]; then
         kubectl wait --for=delete pod --all -n "$ns" --timeout=120s 2>/dev/null || failed="$failed $ns"
@@ -124,7 +122,7 @@ scale_apps() {
     done
   else
     log "Waiting for pods to be ready..."
-    for ns in sonarr radarr bazarr prowlarr seerr maintainerr tdarr; do
+    for ns in sonarr radarr bazarr prowlarr seerr maintainerr; do
       kubectl wait --for=condition=Ready pod --all -n "$ns" --timeout=120s 2>/dev/null || failed="$failed $ns"
     done
   fi

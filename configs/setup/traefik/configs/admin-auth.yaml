@@ -1,5 +1,5 @@
 # Shared basic-auth login for UIs that have no authentication of their own
-# (maintainerr, tdarr, prometheus, alertmanager). Attach it to an Ingress with:
+# (maintainerr, prometheus, alertmanager). Attach it to an Ingress with:
 #   traefik.ingress.kubernetes.io/router.middlewares: traefik-admin-auth@kubernetescrd
 #
 # Ingress traffic only: in-cluster callers use Service URLs and are unaffected.

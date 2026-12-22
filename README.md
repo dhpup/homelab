@@ -34,7 +34,7 @@ Each project is scoped to its expected namespaces:
 |---------|------------|
 | `setup` | `argocd`, `cert-manager`, `external-secrets`, `kube-system`, `monitoring`, `traefik` |
 | `external` | `seerr`, `doplarr` |
-| `internal` | `bazarr`, `maintainerr`, `prowlarr`, `radarr`, `recyclarr`, `sonarr`, `tdarr`, `unpackerr` |
+| `internal` | `bazarr`, `maintainerr`, `prowlarr`, `radarr`, `recyclarr`, `sonarr`, `unpackerr` |
 
 The `default` project intentionally uses wildcard source/destination/resource permissions — it exists solely to host the `app-of-apps` root Application and requires broad access to bootstrap everything else.
 
@@ -71,7 +71,6 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 | [radarr](https://radarr.video/) v7.1.1 | Movie library automation (root: `/homelab-storage/movies`) |
 | [recyclarr](https://recyclarr.dev/) v9.1.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
 | [sonarr](https://sonarr.tv/) v5.0.0 | TV series library automation (root: `/homelab-storage/tv`) |
-| [tdarr](https://tdarr.io/) v3.13.00 | Automated media transcoding |
 | [unpackerr](https://github.com/unpackerr/unpackerr) v1.1.1 | Unpacks completed downloads and notifies Radarr/Sonarr |
 
 ## Bootstrapping
@@ -104,7 +103,6 @@ All ingress endpoints use HTTPS with mkcert-issued certificates.
 | Radarr | `https://radarr.homelab.local` |
 | Bazarr | `https://bazarr.homelab.local` |
 | Prowlarr | `https://prowlarr.homelab.local` |
-| Tdarr | `https://tdarr.homelab.local` |
 
 Initial ArgoCD admin password:
 
