@@ -16,7 +16,7 @@ This folder contains the cluster configuration for the `homelab` k3d cluster.
 Host mounts:
 - `/Users/daneko/homelab-storage` → `/homelab-storage` on all nodes (media, downloads)
 
-PVC data (app configs, databases) lives at `/var/lib/rancher/k3s/storage/` **inside** `k3d-homelab-server-0`. This data is lost on `k3d cluster delete`.
+PVC data (app configs, databases) lives at `/var/lib/rancher/k3s/storage/` **inside** the node containers. Each volume is on whichever node its pod was first scheduled to, so the data is spread across all four nodes, not just `server-0`. It is all lost on `k3d cluster delete`.
 
 ---
 
@@ -42,7 +42,7 @@ cd /Users/daneko/devops/homelabx/homelab
 ./scripts/pvc-backup.sh backup
 ```
 
-This scales down all apps cleanly, backs up every PVC to `~/homelab-pvc-backup/<timestamp>/`, then scales apps back up. The following PVCs are included:
+This scales down all apps cleanly, backs up the app PVCs to `~/homelab-pvc-backup/<timestamp>/`, then scales apps back up. Monitoring data (Prometheus, Loki, Grafana, Alertmanager) is not included. The following PVCs are:
 
 | PVC | Namespace | Contents |
 |-----|-----------|----------|
@@ -63,6 +63,7 @@ The sealed-secrets controller uses a private key to decrypt SealedSecrets. A new
 kubectl get secret -n kube-system \
   -l sealedsecrets.bitnami.com/sealed-secrets-key \
   -o yaml > ~/homelab-pvc-backup/sealed-secrets-keys.yaml
+chmod 600 ~/homelab-pvc-backup/sealed-secrets-keys.yaml
 ```
 
 > Do not commit this file — it contains private key material.
@@ -187,6 +188,8 @@ cd /Users/daneko/devops/homelabx/homelab
 ```
 
 The script scales apps down, restores each PVC from the backup, then scales back up. It skips any PVC that doesn't exist yet and prints a warning — re-run after ArgoCD finishes syncing if needed.
+
+> Backups from 2026-12-12 or earlier hold the old qBittorrent address. After restoring one, set the download client host in Radarr and Sonarr to `host.docker.internal`.
 
 ---
 

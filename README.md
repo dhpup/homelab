@@ -104,6 +104,14 @@ All ingress endpoints use HTTPS with mkcert-issued certificates.
 | Bazarr | `https://bazarr.homelab.local` |
 | Prowlarr | `https://prowlarr.homelab.local` |
 
+Maintainerr, Prometheus and Alertmanager have no login of their own, so Traefik puts a shared basic-auth login in front of them (`configs/setup/traefik/configs/admin-auth.yaml`). The credentials are `traefik_admin_auth` in Infisical, in `user:bcrypt-hash` format (`htpasswd -nB <user>`). To protect another app, add this Ingress annotation:
+
+```yaml
+traefik.ingress.kubernetes.io/router.middlewares: traefik-admin-auth@kubernetescrd
+```
+
+In-cluster callers use Service URLs and are not affected.
+
 Initial ArgoCD admin password:
 
 ```bash
@@ -158,10 +166,10 @@ kubectl -n recyclarr logs job/recyclarr-manual
 
 Cluster and workload observability is provided by `kube-prometheus-stack` (metrics) plus `loki` + `alloy` (logs), all in the `monitoring` namespace. Grafana is the single pane of glass — it ships pre-loaded with the kube-prometheus dashboards and is wired to both the bundled Prometheus datasource and Loki for logs.
 
-Grafana's default login is `admin` / `prom-operator`. Retrieve (or rotate) it from the generated secret:
+Grafana's admin login comes from Infisical (`grafana_user`, `grafana_password`) through the `grafana-admin` ExternalSecret. Rotate it in Infisical; to read the current password:
 
 ```bash
-kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 -d
+kubectl -n monitoring get secret grafana-admin -o jsonpath="{.data.admin-password}" | base64 -d
 ```
 
 Notes specific to this cluster:
@@ -170,7 +178,18 @@ Notes specific to this cluster:
 - **Retention** — Prometheus keeps 15 days *or* 18 GB (whichever comes first, via `retentionSize`); Loki keeps 14 days. Storage plateaus once those windows fill (~33 Gi provisioned across the four PVCs, ~23 GB of actual data at steady state).
 - **Logs** — Alloy reads pod logs through the Kubernetes API (no host mounts) and pushes to Loki's gateway. Query them in Grafana via **Explore → Loki**, e.g. `{namespace="sonarr"}`.
 
-Remember to add the three new hostnames (`grafana`, `prometheus`, `alertmanager`.homelab.local) to `/etc/hosts` pointing at `127.0.0.1` — see [DNS Setup](#dns-setup-macos).
+The `grafana`, `prometheus` and `alertmanager` hostnames need `/etc/hosts` entries like every other app — see [DNS Setup](#dns-setup-macos).
+
+### Alerts
+
+Alerts go to a Discord channel. The webhook URL is `discord_alerts_webhook_url` in Infisical.
+
+- **Alertmanager** sends `warning` and `critical` alerts, plus a message when they resolve. Everything else, including the always-firing `Watchdog`, goes to the `null` receiver. Routing is the `AlertmanagerConfig` in `configs/setup/kube-prometheus-stack/configs/alertmanager-discord-config.yaml`; don't use `webhook_url_file` in the raw Alertmanager config, because prometheus-operator v0.93.1 rejects it.
+- **ArgoCD notifications** sends a message when any Application fails to sync or becomes `Degraded` (`argocd-notifications-cm` in `configs/setup/argocd/overlay/argocd-install.yaml`).
+
+### Health probes and limits
+
+The media apps with a web endpoint have startup, liveness and readiness probes, and memory limits sized from 14 days of usage. Seerr probes `/api/v1/settings/public` because `/api/v1/status` calls GitHub. Doplarr has no probe.
 
 ## Cluster Recovery
 
