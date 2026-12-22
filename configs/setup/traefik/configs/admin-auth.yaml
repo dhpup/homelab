@@ -1,0 +1,39 @@
+# Shared basic-auth login for UIs that have no authentication of their own
+# (maintainerr, tdarr, prometheus, alertmanager). Attach it to an Ingress with:
+#   traefik.ingress.kubernetes.io/router.middlewares: traefik-admin-auth@kubernetescrd
+#
+# Ingress traffic only: in-cluster callers use Service URLs and are unaffected.
+# If the secret is missing, Traefik refuses the route (fails closed).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: admin-auth
+  namespace: traefik
+  annotations:
+    # ESO's CRDs may not exist yet on a fresh bootstrap
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 15m
+  secretStoreRef:
+    name: infisical-store
+    kind: ClusterSecretStore
+  target:
+    name: admin-auth
+    creationPolicy: Owner
+  data:
+  - secretKey: users  # htpasswd format, one user:hash per line
+    remoteRef:
+      key: traefik_admin_auth
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: admin-auth
+  namespace: traefik
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  basicAuth:
+    secret: admin-auth
+    realm: homelab
+    removeHeader: true  # don't forward the credentials to the app

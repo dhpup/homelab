@@ -27,6 +27,7 @@ ingress:
     className: traefik
     annotations:
       cert-manager.io/cluster-issuer: mkcert
+      traefik.ingress.kubernetes.io/router.middlewares: traefik-admin-auth@kubernetescrd
     hosts:
       - host: maintainerr.homelab.local
         paths:

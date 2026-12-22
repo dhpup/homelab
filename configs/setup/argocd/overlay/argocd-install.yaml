@@ -39,3 +39,38 @@ data:
   policy.default: role:admin
   policy.csv: |
     p, role:get-repos, repositories, get, *, allow
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+data:
+  service.webhook.discord: |
+    url: $discord-webhook-url
+    headers:
+    - name: Content-Type
+      value: application/json
+  template.discord-sync-failed: |
+    webhook:
+      discord:
+        method: POST
+        body: |
+          {"content": {{ printf "**%s**: sync failed\n%s" .app.metadata.name .app.status.operationState.message | trunc 1800 | toJson }}}
+  template.discord-health-degraded: |
+    webhook:
+      discord:
+        method: POST
+        body: |
+          {"content": {{ printf "**%s**: health is Degraded" .app.metadata.name | toJson }}}
+  trigger.on-sync-failed: |
+    - when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+      oncePer: app.status.operationState.startedAt
+      send: [discord-sync-failed]
+  trigger.on-health-degraded: |
+    - when: app.status.health.status == 'Degraded'
+      send: [discord-health-degraded]
+  # Applies to every Application; no per-app annotations needed
+  subscriptions: |
+    - recipients: [discord]
+      triggers: [on-sync-failed, on-health-degraded]

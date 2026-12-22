@@ -25,6 +25,9 @@ spec:
   - repoURL: https://github.com/dhpup/homelab.git
     targetRevision: main
     ref: values
+  - repoURL: https://github.com/dhpup/homelab.git
+    targetRevision: main
+    path: configs/setup/traefik/configs
   destination:
     name: in-cluster
     namespace: traefik

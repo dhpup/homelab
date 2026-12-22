@@ -11,6 +11,7 @@ resources:
   - argocd-ingress.yaml
   - argocd-external-ingress.yaml
   - argocd-tls-cert.yaml
+  - argocd-notifications-externalsecret.yaml
 
 namespace: argocd
 
