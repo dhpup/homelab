@@ -45,7 +45,7 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 | App | Description |
 |-----|-------------|
 | [argocd](https://argoproj.github.io/cd/) | GitOps controller — self-manages from this repo |
-| [cert-manager](https://cert-manager.io/) | TLS certificates via mkcert (self-signed CA) and Let's Encrypt |
+| [cert-manager](https://cert-manager.io/) | TLS certificates via mkcert (self-signed CA) |
 | [external-secrets](https://external-secrets.io/) | Syncs secrets from Infisical Cloud into Kubernetes |
 | external-secrets-store | Deploys the Infisical `ClusterSecretStore` that backs ESO (plain manifests, no chart) |
 | [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) | Observability — Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics |
@@ -114,7 +114,7 @@ All ingress endpoints use HTTPS with mkcert-issued certificates.
 | Bazarr | `https://bazarr.homelab.local` |
 | Prowlarr | `https://prowlarr.homelab.local` |
 
-Maintainerr, Prometheus and Alertmanager have no login of their own, so Traefik puts a shared basic-auth login in front of them (`configs/setup/traefik/configs/admin-auth.yaml`). The credentials are `traefik_admin_auth` in Infisical, in `user:bcrypt-hash` format (`htpasswd -nB <user>`). To protect another app, add this Ingress annotation:
+Bazarr, Maintainerr, Prometheus and Alertmanager have no login of their own, so Traefik puts a shared basic-auth login in front of them (`configs/setup/traefik/configs/admin-auth.yaml`). The credentials are `traefik_admin_auth` in Infisical, in `user:bcrypt-hash` format (`htpasswd -nB <user>`). To protect another app, add this Ingress annotation:
 
 ```yaml
 traefik.ingress.kubernetes.io/router.middlewares: traefik-admin-auth@kubernetescrd

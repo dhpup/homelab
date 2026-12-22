@@ -57,8 +57,12 @@ fi
 # --- cleanup: remove any temp pods this run created, on any exit
 TRACKED_PODS=()
 ARGOCD_PAUSED=false
+RESTORING=""   # set while a PVC is being wiped and refilled
 
 cleanup() {
+  if [[ -n "$RESTORING" ]]; then
+    log "WARNING: interrupted while restoring $RESTORING. Its data is incomplete: run the restore again."
+  fi
   for entry in "${TRACKED_PODS[@]:-}"; do
     [[ -n "$entry" ]] || continue
     local ns="${entry%%:*}" name="${entry##*:}"
@@ -70,7 +74,11 @@ cleanup() {
   fi
   rm -rf "$LOCK_FILE" 2>/dev/null || true
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+# Exit on a signal (which runs the EXIT trap). A handler that only cleans up would
+# return to the loop and carry on with the next PVC.
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 ensure_context() {
   kubectl config use-context "$KUBE_CONTEXT" &>/dev/null || die "Could not switch to context '$KUBE_CONTEXT'"
@@ -84,9 +92,9 @@ ensure_context() {
 pause_argocd() {
   log "Pausing argocd-application-controller (selfHeal would resurrect scaled apps)..."
   echo argocd-paused > "$LOCK_FILE/phase"
+  ARGOCD_PAUSED=true   # before scaling, so an interruption here still resumes it
   kubectl scale sts argocd-application-controller -n argocd --replicas=0 || die "could not pause argocd-application-controller"
   kubectl wait --for=delete pod -l app.kubernetes.io/name=argocd-application-controller -n argocd --timeout=90s 2>/dev/null || true
-  ARGOCD_PAUSED=true
 }
 
 resume_argocd() {
@@ -279,7 +287,7 @@ cmd_restore() {
     exit 1
   fi
 
-  local failed=0
+  local failed=0 skipped=""
   for entry in "${PVCS[@]}"; do
     local ns="${entry%%:*}"
     local pvc="${entry##*:}"
@@ -287,11 +295,13 @@ cmd_restore() {
 
     if [[ ! -f "$infile" ]]; then
       log "Skipping $ns/$pvc — no backup file found"
+      skipped="$skipped $ns"
       continue
     fi
 
     if ! kubectl get pvc "$pvc" -n "$ns" &>/dev/null; then
       log "  SKIPPED: PVC $pvc not found in namespace $ns — sync ArgoCD first"
+      failed=$((failed + 1))
       continue
     fi
 
@@ -330,6 +340,7 @@ spec:
 EOF
 
     if kubectl wait pod/"$pod" -n "$ns" --for=condition=Ready --timeout=60s &>/dev/null; then
+      RESTORING="$ns/$pvc"
       # Keep any *.db-wal: if the app was killed rather than stopped cleanly, it
       # holds committed changes that are not in the .db file yet. SQLite rebuilds
       # the *.db-shm index from it on first open.
@@ -344,6 +355,7 @@ EOF
         log "  FAILED: $ns/$pvc (archive verified before wiping the PVC)"
         failed=$((failed + 1))
       fi
+      RESTORING=""
     else
       log "  FAILED: restore pod never became ready for $ns/$pvc"
       failed=$((failed + 1))
@@ -353,10 +365,11 @@ EOF
     rm -f "$staged"
   done
 
-  scale_apps up
+  scale_apps up || log "WARNING: some apps did not come back up cleanly — check them"
   resume_argocd
 
   echo ""
+  [[ -z "$skipped" ]] || log "NOT restored (no archive in this backup):$skipped"
   if [[ $failed -eq 0 ]]; then
     log "Restore complete."
   else

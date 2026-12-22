@@ -8,6 +8,8 @@ CLUSTER_NAME="homelab"
 KUBE_CONTEXT="k3d-${CLUSTER_NAME}"
 MAX_RETRIES=3
 WAIT_TIME=45
+RECHECKS=8
+RECHECK_WAIT=15
 LOG_FILE="$HOME/Library/Logs/k3d-healthcheck.log"
 
 log() {
@@ -217,6 +219,12 @@ restart_agent_containers() {
     fi
 }
 
+# Is the API server itself healthy, asked from inside the node? This does not
+# depend on the load balancer or on this Mac's kubeconfig.
+check_api_inside() {
+    docker exec "k3d-${CLUSTER_NAME}-server-0" kubectl get --raw /readyz --request-timeout=10s &>/dev/null
+}
+
 # Function to restart the cluster
 restart_cluster() {
     log "Performing full cluster restart..."
@@ -330,13 +338,30 @@ if check_cluster_health; then
 fi
 
 # STEP 3b: If API is up but nodes are NotReady, try restarting agents (faster than full restart)
-if check_cluster_health && ! check_nodes_ready; then
+if check_cluster_health && ! check_nodes_ready && get_notready_nodes | grep -q agent; then
     log "Detected NotReady nodes - trying agent restart first"
     restart_agent_containers
     if full_health_check; then
         log "Cluster recovered by restarting agent containers"
         exit 0
     fi
+fi
+
+# STEP 3c: A full restart takes every app down for minutes, so make sure the
+# problem lasts and is one that a restart can fix.
+log "Not healthy yet. Re-checking for up to 2 minutes before a full restart..."
+for i in $(seq 1 "$RECHECKS"); do
+    sleep "$RECHECK_WAIT"
+    if full_health_check; then
+        log "Cluster recovered on its own, no restart needed"
+        exit 0
+    fi
+done
+if ! check_cluster_health && check_api_inside; then
+    log "ERROR: The API server is healthy, but kubectl on this Mac cannot reach it. Not restarting."
+    log "Check the kubeconfig port: kubectl config set-cluster $KUBE_CONTEXT --server=https://127.0.0.1:60070"
+    log "If that is already right, restart the load balancer: docker restart k3d-${CLUSTER_NAME}-serverlb"
+    exit 1
 fi
 
 # STEP 4: Full cluster restart with retries

@@ -66,6 +66,17 @@ data:
         method: POST
         body: |
           {"content": {{ printf "**%s**: health is Degraded" .app.metadata.name | toJson }}}
+  template.discord-sync-unknown: |
+    webhook:
+      discord:
+        method: POST
+        body: |
+          {{- $msg := "" }}{{ range .app.status.conditions }}{{ $msg = printf "%s\n%s" $msg .message }}{{ end }}
+          {"content": {{ printf "**%s**: ArgoCD cannot load this app%s" .app.metadata.name $msg | trunc 1800 | toJson }}}
+  # A bad chart version or repo never starts a sync, so on-sync-failed misses it
+  trigger.on-sync-unknown: |
+    - when: app.status.sync.status == 'Unknown'
+      send: [discord-sync-unknown]
   trigger.on-sync-failed: |
     - when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
       oncePer: app.status.operationState.startedAt
@@ -76,4 +87,4 @@ data:
   # Applies to every Application; no per-app annotations needed
   subscriptions: |
     - recipients: [discord]
-      triggers: [on-sync-failed, on-health-degraded]
+      triggers: [on-sync-failed, on-sync-unknown, on-health-degraded]
