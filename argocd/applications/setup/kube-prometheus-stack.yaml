@@ -16,6 +16,12 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true  # CRDs (prometheuses, etc.) exceed the client-side apply annotation limit
+    retry:  # on a fresh cluster this waits for other apps' CRDs and secrets
+      limit: 20
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
   sources:
   - chart: kube-prometheus-stack
     repoURL: https://prometheus-community.github.io/helm-charts

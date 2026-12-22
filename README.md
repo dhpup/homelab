@@ -195,7 +195,8 @@ The `grafana`, `prometheus` and `alertmanager` hostnames need `/etc/hosts` entri
 Alerts go to a Discord channel. The webhook URL is `discord_alerts_webhook_url` in Infisical.
 
 - **Alertmanager** sends `warning` and `critical` alerts, plus a message when they resolve. Everything else, including the always-firing `Watchdog`, goes to the `null` receiver. Routing is the `AlertmanagerConfig` in `configs/setup/kube-prometheus-stack/configs/alertmanager-discord-config.yaml`; don't use `webhook_url_file` in the raw Alertmanager config, because prometheus-operator v0.93.1 rejects it.
-- **ArgoCD notifications** sends a message when any Application fails to sync or becomes `Degraded` (`argocd-notifications-cm` in `configs/setup/argocd/overlay/argocd-install.yaml`).
+- **Radarr and Sonarr** report health errors, such as losing qBittorrent or every indexer, and when they clear. This is set in each app (Settings → Connect → "Discord health"), not in Git; PVC backups include it. Each app stores its own copy of the webhook URL, so update both if it changes.
+- **ArgoCD notifications** sends a message when any Application fails to sync, cannot be loaded (sync status `Unknown`) or becomes `Degraded` (`argocd-notifications-cm` in `configs/setup/argocd/overlay/argocd-install.yaml`).
 
 ### Health probes and limits
 

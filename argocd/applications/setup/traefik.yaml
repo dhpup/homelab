@@ -14,6 +14,12 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+    retry:  # on a fresh cluster this waits for other apps' CRDs and secrets
+      limit: 20
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
   sources:
   - chart: traefik
     repoURL: https://traefik.github.io/charts
