@@ -16,6 +16,45 @@ controllers:
           TZ: UTC
           PUID: "0"
           PGID: "0"
+        probes:
+          # Up to 10 min to start, so a slow DB migration is never killed
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /ping
+                port: 9696
+              periodSeconds: 5
+              timeoutSeconds: 5
+              failureThreshold: 120
+          # Restart only after ~2.5 min of no response
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /ping
+                port: 9696
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 5
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /ping
+                port: 9696
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+        resources:
+          requests:
+            cpu: 10m
+            memory: 192Mi
+          limits:
+            memory: 768Mi
 
 service:
   main:
