@@ -4,10 +4,8 @@ metadata:
   name: homelab
 servers: 1
 agents: 3
-# To upgrade k3s: update this image tag and run:
-#   k3d cluster delete homelab
-#   k3d cluster create --config k3d-config.yaml
-# Back up PVC data first — see README.md (Cluster Recovery section)
+# To upgrade k3s, follow README.md in this folder from the start. Recreating the
+# cluster destroys all app data that has not been backed up first.
 image: rancher/k3s:v1.36.4-k3s1
 ports:
   - port: 80:80
@@ -16,7 +14,7 @@ ports:
   - port: 443:443
     nodeFilters:
       - loadbalancer
-  # API server — randomise on recreate by omitting HostPort (or pin if preferred)
+  # API server — pinned; the kubeconfig fix in README.md Step 4 relies on 60070
   - port: 60070:6443
     nodeFilters:
       - loadbalancer

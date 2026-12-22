@@ -164,7 +164,8 @@ EOF
   TRACKED_PODS+=("$ns:$pod")
 
   if ! kubectl wait pod/"$pod" -n "$ns" --for=condition=Ready --timeout=60s &>/dev/null; then
-    log "  FAILED: pod $pod never became ready (ns $ns, pvc $pvc)"
+    # stderr: callers redirect stdout into the archive
+    log "  FAILED: pod $pod never became ready (ns $ns, pvc $pvc)" >&2
     kubectl delete pod "$pod" -n "$ns" --wait=false &>/dev/null
     return 1
   fi
@@ -261,6 +262,13 @@ cmd_restore() {
     [[ "$confirm" =~ ^[Yy]$ ]] || { log "Aborted."; exit 1; }
   fi
 
+  # Check every archive before touching anything (older backups have no checksums)
+  if [[ -f "$backup_dir/SHA256SUMS" ]]; then
+    log "Verifying checksums..."
+    (cd "$backup_dir" && shasum -a 256 -c SHA256SUMS >/dev/null 2>&1) \
+      || die "checksum mismatch or missing archive in $backup_dir — nothing was changed"
+  fi
+
   mkdir -p "$STAGING"
   trap 'rm -rf "${STAGING:-}"; cleanup' EXIT
 
@@ -322,11 +330,14 @@ spec:
 EOF
 
     if kubectl wait pod/"$pod" -n "$ns" --for=condition=Ready --timeout=60s &>/dev/null; then
+      # Keep any *.db-wal: if the app was killed rather than stopped cleanly, it
+      # holds committed changes that are not in the .db file yet. SQLite rebuilds
+      # the *.db-shm index from it on first open.
       if kubectl exec -n "$ns" "$pod" -- sh -c "
         tar tzf /staging/${ns}-${pvc}.tar.gz >/dev/null &&
         rm -rf /data/* /data/.[^.]* 2>/dev/null &&
         tar xzf /staging/${ns}-${pvc}.tar.gz -C /data &&
-        rm -f /data/*.db-shm /data/*.db-wal /data/*.pid
+        rm -f /data/*.db-shm /data/*.pid
       "; then
         log "  OK"
       else

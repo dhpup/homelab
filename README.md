@@ -78,8 +78,9 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 Prerequisite: a running Kubernetes cluster with a CNI.
 
 ```bash
-# Deploy ArgoCD
-kubectl apply -k configs/setup/argocd/
+# Deploy ArgoCD. Four "ensure CRDs are installed first" errors are expected;
+# see k3d-bootstrap/README.md, Step 6
+kubectl apply --server-side --force-conflicts -k configs/setup/argocd/
 
 # Deploy the root app-of-apps — ArgoCD will take over from here
 kubectl apply -f argocd/app-of-apps.yaml -n argocd

@@ -28,7 +28,8 @@ Run through this before deleting the cluster. Each item covers something that li
 [ ] 1. Back up PVC data          (Step 1)
 [ ] 2. Back up Sealed Secrets keys  (Step 1)
 [ ] 3. Confirm mkcert CA is on Mac  (Step 1)
-[ ] 4. Note ArgoCD admin password   (optional)
+[ ] 4. Pause the healthcheck agent  (Step 3)
+[ ] 5. Note ArgoCD admin password   (optional)
 ```
 
 ---
@@ -55,6 +56,10 @@ This scales down all apps cleanly, backs up the app PVCs to `~/homelab-pvc-backu
 
 To see existing backups: `./scripts/pvc-backup.sh list`
 
+Expect about a minute of downtime for these apps. Rehearsed 2026-12-22 in a throwaway cluster: a backup and restore of all six returned identical files and databases.
+
+**Not backed up:** Prometheus metrics, Loki logs, Grafana's database and Alertmanager silences. They start empty after a rebuild; dashboards, data sources and alert routing come back from Git.
+
 ### Sealed Secrets keys
 
 The sealed-secrets controller uses a private key to decrypt SealedSecrets. A new cluster generates a new key, making all existing SealedSecrets unreadable — including `external-secrets/infisical-auth`, which bootstraps the entire secrets chain.
@@ -67,6 +72,8 @@ chmod 600 ~/homelab-pvc-backup/sealed-secrets-keys.yaml
 ```
 
 > Do not commit this file — it contains private key material.
+>
+> Re-export it every time: the controller adds a new key every 30 days, and an old copy cannot open anything sealed since.
 
 ### mkcert CA
 
@@ -102,7 +109,7 @@ kubectl -n argocd get secret argocd-initial-admin-secret \
 Edit `k3d-config.yaml` and bump the `image` field:
 
 ```yaml
-image: rancher/k3s:v1.35.3-k3s1   # ← new version
+image: rancher/k3s:v1.36.8-k3s1   # ← new version
 ```
 
 Find available tags at: https://github.com/k3s-io/k3s/releases
@@ -111,7 +118,10 @@ Find available tags at: https://github.com/k3s-io/k3s/releases
 
 ## Step 3 — Delete the cluster
 
+Pause the healthcheck agent first. It runs hourly, and if it fires while the new cluster's nodes are still starting it will try to "repair" them by restarting containers.
+
 ```bash
+launchctl bootout gui/$(id -u)/com.homelab.k3d-healthcheck
 k3d cluster delete homelab
 ```
 
@@ -151,19 +161,14 @@ The mkcert CA needs no manual step — the repo's `mkcert-ca-secret` SealedSecre
 ## Step 6 — Bootstrap ArgoCD
 
 ```bash
-# Install ArgoCD
-kubectl apply -k configs/setup/argocd
+# Install ArgoCD. --server-side is required: the ApplicationSet CRD is too big
+# for a normal apply ("metadata.annotations: Too long").
+kubectl apply --server-side --force-conflicts -k configs/setup/argocd
 
-# ^ Expected failure: the 1.3MB ApplicationSet CRD trips kubectl apply's
-#   262KB last-applied-annotation limit ("metadata.annotations: Too long").
-#   Everything else is created; create that one CRD separately:
-
-python3 -c "
-import re
-raw = open('configs/setup/argocd/base/argocd-install.yaml').read()
-docs = re.split(r'^---\s*$', raw, flags=re.M)
-print(next(d for d in docs if 'applicationsets.argoproj.io' in d and 'kind: CustomResourceDefinition' in d))
-" | kubectl create -f -
+# ^ Exits 1 with four expected errors ("no matches for kind ... ensure CRDs are
+#   installed first"): one Certificate, one ExternalSecret, two IngressRouteTCP.
+#   Their CRDs arrive with cert-manager, ESO and Traefik, and ArgoCD then
+#   creates all four itself. Any other error is a real problem.
 
 # Wait for ArgoCD to come up
 kubectl rollout status deploy/argocd-server -n argocd --timeout=5m
@@ -204,6 +209,9 @@ kubectl get applications -n argocd
 
 # Run the healthcheck script
 bash scripts/k3d-healthcheck.sh
+
+# Turn the hourly healthcheck agent back on (paused in Step 3)
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.homelab.k3d-healthcheck.plist
 ```
 
 ---
@@ -260,8 +268,8 @@ If you are setting up from scratch with no backup to restore, skip Steps 1, 5, a
 k3d cluster create --config k3d-bootstrap/k3d-config.yaml
 # Fix the kubeconfig URL (k3d 5.9 bug, see Step 4)
 kubectl config set-cluster k3d-homelab --server=https://127.0.0.1:60070
-kubectl apply -k configs/setup/argocd
-# Same ApplicationSet CRD workaround as Step 6
+# Four "ensure CRDs are installed first" errors are expected, see Step 6
+kubectl apply --server-side --force-conflicts -k configs/setup/argocd
 kubectl rollout status deploy/argocd-server -n argocd --timeout=5m
 kubectl apply -n argocd -f argocd/app-of-apps.yaml
 ```
