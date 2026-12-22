@@ -15,7 +15,9 @@ alloy:
     # steady state. 128Mi OOMKilled it on this cluster; 512Mi rides out the burst.
     limits:
       memory: 512Mi
-  # NOTE (2026-12-12): all 4 DaemonSet replicas tail every pod cluster-wide.
+  # NOTE (2026-12-12, moot on the single-node cluster since 2026-12-22, but
+  # applies again if nodes are added): with 4 nodes, all 4 DaemonSet replicas
+  # tail every pod cluster-wide.
   # Verified benign: Loki's ingester dedupes identical (stream, timestamp,
   # line) tuples, so ingestion is 1x with zero duplication or loss. Cost is
   # ~3x redundant log reads (a fraction of a Mbps on this cluster) and

@@ -58,7 +58,15 @@ To see existing backups: `./scripts/pvc-backup.sh list`
 
 Expect about a minute of downtime for these apps. Rehearsed 2026-12-22 in a throwaway cluster: a backup and restore of all six returned identical files and databases.
 
-**Not backed up:** Prometheus metrics, Loki logs, Grafana's database and Alertmanager silences. They start empty after a rebuild; dashboards, data sources and alert routing come back from Git.
+**Not backed up by the script:** Prometheus metrics, Loki logs, Grafana's database and Alertmanager silences. They start empty after a rebuild; dashboards, data sources and alert routing come back from Git. To keep them, pause ArgoCD, stop the monitoring apps, and `tar` their folders out of the node container (`/var/lib/rancher/k3s/storage/<pv>_*`). Reverse that once the new cluster has synced. This worked on 2026-12-22: 17 GB, about 2 minutes to copy and verify, 25 seconds to restore.
+
+**ArgoCD login:** the admin password lives only in the cluster, so a rebuild resets it. Save it first:
+
+```bash
+(umask 077; kubectl get secret argocd-secret -n argocd -o json \
+  | jq '{data: (.data | {"admin.password", "admin.passwordMtime", "server.secretkey"})}' \
+  > ~/homelab-pvc-backup/argocd-login.json)
+```
 
 ### Sealed Secrets keys
 
@@ -165,13 +173,17 @@ The mkcert CA needs no manual step — the repo's `mkcert-ca-secret` SealedSecre
 # for a normal apply ("metadata.annotations: Too long").
 kubectl apply --server-side --force-conflicts -k configs/setup/argocd
 
-# ^ Exits 1 with four expected errors ("no matches for kind ... ensure CRDs are
-#   installed first"): one Certificate, one ExternalSecret, two IngressRouteTCP.
+# ^ Exits 1 with four expected errors ("ensure CRDs are installed first" or
+#   "could not find the requested resource"): one Certificate, one ExternalSecret, two IngressRouteTCP.
 #   Their CRDs arrive with cert-manager, ESO and Traefik, and ArgoCD then
 #   creates all four itself. Any other error is a real problem.
 
 # Wait for ArgoCD to come up
 kubectl rollout status deploy/argocd-server -n argocd --timeout=5m
+
+# Keep the old admin password (saved in Step 1); skip to get a new one
+kubectl patch secret argocd-secret -n argocd --type merge --patch-file ~/homelab-pvc-backup/argocd-login.json
+kubectl rollout restart deploy/argocd-server -n argocd
 
 # Apply the app-of-apps — ArgoCD syncs everything else automatically
 kubectl apply -n argocd -f argocd/app-of-apps.yaml
@@ -180,6 +192,8 @@ kubectl apply -n argocd -f argocd/app-of-apps.yaml
 The sealed-secrets controller needs no restart: the keys were applied in Step 5, so it picks them up on first start when ArgoCD deploys it.
 
 ArgoCD will pick up all applications and begin syncing. All apps have automated sync with prune and self-heal enabled, so everything converges without intervention.
+
+Allow about 5 minutes. Doplarr crash-loops with `403 Forbidden` until Step 7, because the blank Sonarr and Radarr don't know its API keys yet.
 
 ---
 
