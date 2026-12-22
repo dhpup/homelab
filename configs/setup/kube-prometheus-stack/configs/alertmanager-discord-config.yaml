@@ -1,0 +1,30 @@
+# Sends warning and critical alerts from every namespace to Discord. Watchdog,
+# InfoInhibitor and info-level alerts don't match and fall through to "null".
+#
+# Uses the operator's CRD because prometheus-operator v0.93.1 rejects
+# discord_configs.webhook_url_file in the raw Alertmanager config.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: discord
+  namespace: monitoring
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  route:
+    receiver: discord
+    groupBy: ["namespace", "alertname"]
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 12h
+    matchers:
+    - name: severity
+      matchType: "=~"
+      value: warning|critical
+  receivers:
+  - name: discord
+    discordConfigs:
+    - apiURL:
+        name: alertmanager-discord
+        key: webhook_url
+      sendResolved: true

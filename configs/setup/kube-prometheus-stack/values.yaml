@@ -72,31 +72,12 @@ alertmanager:
       - secretName: alertmanager.homelab.local
         hosts:
           - alertmanager.homelab.local
-  # Helm merges this over the chart defaults (inhibit rules are kept), but lists
-  # are replaced, so the "null" receiver and Watchdog route are restated here.
-  config:
-    route:
-      receiver: discord
-      group_by: ["namespace", "alertname"]
-      routes:
-        # Always-firing heartbeat and inhibition helper: not actionable
-        - receiver: "null"
-          matchers:
-            - alertname =~ "Watchdog|InfoInhibitor"
-        - receiver: "null"
-          matchers:
-            - severity = "info"
-    receivers:
-      - name: "null"
-      - name: discord
-        discord_configs:
-          - webhook_url_file: /etc/alertmanager/secrets/alertmanager-discord/webhook_url
-            send_resolved: true
+  # Routing to Discord lives in configs/alertmanager-discord-config.yaml. The
+  # chart's default config stays as the base: everything else goes to "null".
   alertmanagerSpec:
-    # Mounted at /etc/alertmanager/secrets/<name>/. The pod won't start without
-    # it, so discord_alerts_webhook_url must exist in Infisical first.
-    secrets:
-      - alertmanager-discord
+    # Don't limit AlertmanagerConfig routes to alerts from their own namespace
+    alertmanagerConfigMatcherStrategy:
+      type: None
     storage:
       volumeClaimTemplate:
         spec:
