@@ -44,7 +44,7 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 
 | App | Description |
 |-----|-------------|
-| [argocd](https://argoproj.github.io/cd/) v3.4.19 | GitOps controller — self-manages from this repo |
+| [argocd](https://argoproj.github.io/cd/) v3.6.7 | GitOps controller — self-manages from this repo |
 | [cert-manager](https://cert-manager.io/) v1.22.0 | TLS certificates via mkcert (self-signed CA) and Let's Encrypt |
 | [external-secrets](https://external-secrets.io/) v3.0.0 | Syncs secrets from Infisical Cloud into Kubernetes |
 | external-secrets-store | Deploys the Infisical `ClusterSecretStore` that backs ESO (plain manifests, no chart) |
