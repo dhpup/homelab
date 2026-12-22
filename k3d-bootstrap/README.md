@@ -10,13 +10,13 @@ This folder contains the cluster configuration for the `homelab` k3d cluster.
 
 | Role | Count | Image |
 |------|-------|-------|
-| Server | 1 | `rancher/k3s:v1.36.4-k3s1` (see `k3d-config.yaml`) |
-| Agent | 3 | same |
+| Server | 1 | `rancher/k3s:v1.37.4-k3s1` (see `k3d-config.yaml`) |
+| Agent | 0 | add later with `k3d node create` if needed |
 
 Host mounts:
 - `/Users/daneko/homelab-storage` → `/homelab-storage` on all nodes (media, downloads)
 
-PVC data (app configs, databases) lives at `/var/lib/rancher/k3s/storage/` **inside** the node containers. Each volume is on whichever node its pod was first scheduled to, so the data is spread across all four nodes, not just `server-0`. It is all lost on `k3d cluster delete`.
+PVC data (app configs, databases) lives at `/var/lib/rancher/k3s/storage/` **inside** the node container. If you add nodes, each volume lives on whichever node its pod was first scheduled to. It is all lost on `k3d cluster delete`.
 
 ---
 
@@ -109,7 +109,7 @@ kubectl -n argocd get secret argocd-initial-admin-secret \
 Edit `k3d-config.yaml` and bump the `image` field:
 
 ```yaml
-image: rancher/k3s:v1.36.8-k3s1   # ← new version
+image: rancher/k3s:v1.37.4-k3s1   # ← new version
 ```
 
 Find available tags at: https://github.com/k3s-io/k3s/releases

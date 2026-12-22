@@ -3,10 +3,13 @@ kind: Simple
 metadata:
   name: homelab
 servers: 1
-agents: 3
+# One node: every k3d node shares this Mac's single VM, so more nodes add no
+# redundancy and make Kubernetes count the same memory several times.
+# To add one later: k3d node create <name> --cluster homelab --role agent
+agents: 0
 # To upgrade k3s, follow README.md in this folder from the start. Recreating the
 # cluster destroys all app data that has not been backed up first.
-image: rancher/k3s:v1.36.4-k3s1
+image: rancher/k3s:v1.37.4-k3s1
 ports:
   - port: 80:80
     nodeFilters:
@@ -26,5 +29,9 @@ options:
   k3s:
     extraArgs:
       - arg: --disable=traefik
+        nodeFilters:
+          - server:*
+      # Default is 110 pods per node; leave room to experiment
+      - arg: --kubelet-arg=max-pods=250
         nodeFilters:
           - server:*
