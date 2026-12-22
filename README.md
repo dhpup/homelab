@@ -21,7 +21,7 @@ scripts/
   pvc-backup.sh             # Back up and restore PVC data (cold backups; pauses the ArgoCD controller)
 k3d-bootstrap/
   k3d-config.yaml           # k3d cluster definition (nodes, serverlb port mappings)
-  com.homelab.k3d-healthcheck.plist  # LaunchAgent running the health check on cluster restart
+  com.homelab.k3d-healthcheck.plist  # LaunchAgent running the health check at login and hourly
 ```
 
 ## ArgoCD Model
@@ -122,7 +122,7 @@ traefik.ingress.kubernetes.io/router.middlewares: traefik-admin-auth@kubernetesc
 
 In-cluster callers use Service URLs and are not affected.
 
-Initial ArgoCD admin password:
+Initial ArgoCD admin password (no longer valid once it has been changed, or after a rebuild that restored the old login):
 
 ```bash
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
@@ -157,7 +157,7 @@ Two systems manage secrets in an intentional two-layer pattern:
 
 ## Doplarr
 
-Doplarr is a Discord slash-command bot that forwards requests to Seerr via Discord slash commands (`/request`). It has no web UI — configuration is via environment variables in `configs/external/doplarr/values.yaml` (deployed with the TrueCharts `app-template` chart like the other apps); the Discord bot token and Seerr API key come from Infisical via an `ExternalSecret`. Users must have their Discord ID linked in Seerr (Users → Edit → Discord ID) for requests to be attributed correctly.
+Doplarr is a Discord slash-command bot that forwards requests to Seerr via Discord slash commands (`/request`). It has no web UI — configuration is via environment variables in `configs/external/doplarr/values.yaml` (deployed with the bjw-s `app-template` chart like the other apps); the Discord bot token and Seerr API key come from Infisical via an `ExternalSecret`. Users must have their Discord ID linked in Seerr (Users → Edit → Discord ID) for requests to be attributed correctly.
 
 ## Recyclarr
 
@@ -169,8 +169,6 @@ The current setup applies the **HD-tier** profiles (Radarr: *HD Bluray + WEB*; S
 kubectl -n recyclarr create job --from=cronjob/recyclarr recyclarr-manual
 kubectl -n recyclarr logs job/recyclarr-manual
 ```
-
-> Running `9.2.0`. (Historical: earlier 8.x releases defaulted their config-templates source to the upstream `v8` branch, whose includes registry was empty — that branch was merged into `master` 2026-08-07 and deleted, so 8.x/9.x work out of the box.)
 
 ## Monitoring
 
@@ -204,7 +202,7 @@ The media apps with a web endpoint have startup, liveness and readiness probes, 
 
 ## Cluster Recovery
 
-If the k3d cluster is restarted and nodes lose connectivity (flannel IP drift, stale taints, etc.), `scripts/k3d-healthcheck.sh` detects and corrects flannel annotation mismatches, verifies node readiness, and repairs the serverlb proxy config corrupted by the k3d v5.9.0 bug (duplicate upstream entries, and agent nodes listed in the 6443 API upstream). It runs automatically via a macOS LaunchAgent on cluster restart. To trigger it manually:
+If the k3d cluster is restarted and nodes lose connectivity (flannel IP drift, stale taints, etc.), `scripts/k3d-healthcheck.sh` detects and corrects flannel annotation mismatches, verifies node readiness, and repairs the serverlb proxy config corrupted by the k3d v5.9.0 bug (duplicate upstream entries, and agent nodes listed in the 6443 API upstream). Its last resort is a full cluster restart, which it only does after re-checking for 2 minutes and confirming from inside the node that the API is really down. It runs automatically via a macOS LaunchAgent, at login and hourly. To trigger it manually:
 
 ```bash
 bash scripts/k3d-healthcheck.sh

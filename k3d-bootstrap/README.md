@@ -29,7 +29,7 @@ Run through this before deleting the cluster. Each item covers something that li
 [ ] 2. Back up Sealed Secrets keys  (Step 1)
 [ ] 3. Confirm mkcert CA is on Mac  (Step 1)
 [ ] 4. Pause the healthcheck agent  (Step 3)
-[ ] 5. Note ArgoCD admin password   (optional)
+[ ] 5. Save the ArgoCD login        (Step 1, or the password resets)
 ```
 
 ---
@@ -43,7 +43,7 @@ cd /Users/daneko/devops/homelabx/homelab
 ./scripts/pvc-backup.sh backup
 ```
 
-This scales down all apps cleanly, backs up the app PVCs to `~/homelab-pvc-backup/<timestamp>/`, then scales apps back up. Monitoring data (Prometheus, Loki, Grafana, Alertmanager) is not included. The following PVCs are:
+This scales down all apps cleanly, backs up the app PVCs to `~/homelab-pvc-backup/<timestamp>/`, then scales apps back up. Monitoring data (Prometheus, Loki, Grafana, Alertmanager) is not included. These PVCs are:
 
 | PVC | Namespace | Contents |
 |-----|-----------|----------|
