@@ -50,7 +50,7 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 | external-secrets-store | Deploys the Infisical `ClusterSecretStore` that backs ESO (plain manifests, no chart) |
 | [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) v88.6.1 | Observability — Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics |
 | [loki](https://grafana.com/oss/loki/) v7.3.0 | Log aggregation (single-binary, filesystem storage, 14-day retention) |
-| [alloy](https://grafana.com/docs/alloy/) v1.19.2 | DaemonSet log collector — ships pod logs to Loki (Promtail successor) |
+| [alloy](https://grafana.com/docs/alloy/) v1.23.0 | DaemonSet log collector — ships pod logs to Loki (Promtail successor) |
 | [traefik](https://traefik.io/) v3.7.14 | Ingress controller (DaemonSet), default IngressClass, HTTP→HTTPS redirect |
 | [sealed-secrets](https://github.com/bitnami-labs/sealed-secrets) v2.22.0 | Encrypts secrets for safe storage in Git |
 
