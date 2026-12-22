@@ -1,0 +1,14 @@
+# k3s's CoreDNS imports optional *.override and *.server files from this
+# ConfigMap, and logs two warnings every few seconds when there are none.
+# These comment-only entries stop the warnings and change no DNS behaviour.
+# https://docs.k3s.io/advanced#coredns-custom-configuration-imports
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  empty.override: |
+    # Intentionally empty.
+  empty.server: |
+    # Intentionally empty.
