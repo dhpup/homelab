@@ -13,23 +13,11 @@ spec:
     server: '*'
   - namespace: external-secrets
     server: '*'
-  - namespace: k8s-gateway
-    server: '*'
-  - namespace: metallb-system
-    server: '*'
   - namespace: monitoring
     server: '*'
   - namespace: traefik
     server: '*'
   - namespace: kube-system
-    server: '*'
-  - namespace: kargo
-    server: '*'
-  - namespace: kargo-shared-resources
-    server: '*'
-  - namespace: kargo-system-resources
-    server: '*'
-  - namespace: kargo-cluster-secrets
     server: '*'
   clusterResourceWhitelist:
   - group: '*'

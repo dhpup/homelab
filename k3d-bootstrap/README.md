@@ -221,10 +221,9 @@ Docker reassigns container IPs. See the top-level README's [DNS Setup](../README
 sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder   # after editing /etc/hosts
 ```
 
-> Do **not** create `/etc/resolver/homelab.local` pointing at node or LoadBalancer
-> IPs — node IPs drift across reboots and the MetalLB IPs (`172.19.0.x`) that
-> k8s-gateway answers with are not routable from macOS. If such a file exists,
-> remove it: `sudo rm /etc/resolver/homelab.local`
+> Do **not** create `/etc/resolver/homelab.local` pointing at node IPs — they
+> drift across reboots. If such a file exists, remove it:
+> `sudo rm /etc/resolver/homelab.local`
 
 **Auto-heal LaunchAgent** (`com.homelab.k3d-healthcheck`):
 
