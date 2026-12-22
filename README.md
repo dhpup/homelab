@@ -44,34 +44,34 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 
 | App | Description |
 |-----|-------------|
-| [argocd](https://argoproj.github.io/cd/) v3.6.7 | GitOps controller — self-manages from this repo |
-| [cert-manager](https://cert-manager.io/) v1.22.0 | TLS certificates via mkcert (self-signed CA) and Let's Encrypt |
-| [external-secrets](https://external-secrets.io/) v3.0.0 | Syncs secrets from Infisical Cloud into Kubernetes |
+| [argocd](https://argoproj.github.io/cd/) | GitOps controller — self-manages from this repo |
+| [cert-manager](https://cert-manager.io/) | TLS certificates via mkcert (self-signed CA) and Let's Encrypt |
+| [external-secrets](https://external-secrets.io/) | Syncs secrets from Infisical Cloud into Kubernetes |
 | external-secrets-store | Deploys the Infisical `ClusterSecretStore` that backs ESO (plain manifests, no chart) |
-| [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) v96.9.3 | Observability — Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics |
-| [loki](https://grafana.com/oss/loki/) v22.6.0 | Log aggregation (single-binary, filesystem storage, 14-day retention) |
-| [alloy](https://grafana.com/docs/alloy/) v1.23.0 | DaemonSet log collector — ships pod logs to Loki (Promtail successor) |
-| [traefik](https://traefik.io/) v3.7.14 | Ingress controller (DaemonSet), default IngressClass, HTTP→HTTPS redirect |
-| [sealed-secrets](https://github.com/bitnami-labs/sealed-secrets) v2.22.0 | Encrypts secrets for safe storage in Git |
+| [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) | Observability — Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics |
+| [loki](https://grafana.com/oss/loki/) | Log aggregation (single-binary, filesystem storage, 14-day retention) |
+| [alloy](https://grafana.com/docs/alloy/) | DaemonSet log collector — ships pod logs to Loki (Promtail successor) |
+| [traefik](https://traefik.io/) | Ingress controller (DaemonSet), default IngressClass, HTTP→HTTPS redirect |
+| [sealed-secrets](https://github.com/bitnami-labs/sealed-secrets) | Encrypts secrets for safe storage in Git |
 
 ### External
 
 | App | Description |
 |-----|-------------|
-| [seerr](https://seerr.dev/) v3.5.2 | Media request portal and discovery (Overseerr/Jellyseerr successor) |
-| [doplarr](https://github.com/activexray/doplarr_rs) v4.7.0 | Discord slash-command bot for requesting movies and TV shows via Seerr |
+| [seerr](https://seerr.dev/) | Media request portal and discovery (Overseerr/Jellyseerr successor) |
+| [doplarr](https://github.com/activexray/doplarr_rs) | Discord slash-command bot for requesting movies and TV shows via Seerr |
 
 ### Internal
 
 | App | Description |
 |-----|-------------|
-| [bazarr](https://www.bazarr.media/) v1.6.3 | Automatic subtitle management |
-| [maintainerr](https://github.com/Maintainerr/Maintainerr) v3.34.0 | Rule-based media cleanup and rotation for Plex/Jellyfin libraries |
-| [prowlarr](https://prowlarr.com/) v3.1.0 | Indexer manager — syncs indexers to Radarr and Sonarr |
-| [radarr](https://radarr.video/) v7.1.1 | Movie library automation (root: `/homelab-storage/movies`) |
-| [recyclarr](https://recyclarr.dev/) v9.2.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
-| [sonarr](https://sonarr.tv/) v5.0.0 | TV series library automation (root: `/homelab-storage/tv`) |
-| [unpackerr](https://github.com/unpackerr/unpackerr) v1.1.1 | Unpacks completed downloads and notifies Radarr/Sonarr |
+| [bazarr](https://www.bazarr.media/) | Automatic subtitle management |
+| [maintainerr](https://github.com/Maintainerr/Maintainerr) | Rule-based media cleanup and rotation for Plex/Jellyfin libraries |
+| [prowlarr](https://prowlarr.com/) | Indexer manager — syncs indexers to Radarr and Sonarr |
+| [radarr](https://radarr.video/) | Movie library automation (root: `/homelab-storage/movies`) |
+| [recyclarr](https://recyclarr.dev/) | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
+| [sonarr](https://sonarr.tv/) | TV series library automation (root: `/homelab-storage/tv`) |
+| [unpackerr](https://github.com/unpackerr/unpackerr) | Unpacks completed downloads and notifies Radarr/Sonarr |
 
 ## Bootstrapping
 
@@ -87,6 +87,15 @@ kubectl apply -f argocd/app-of-apps.yaml -n argocd
 ```
 
 All other applications are deployed automatically. Changes pushed to `main` are reconciled on the next ArgoCD sync cycle.
+
+## Updates
+
+Versions are pinned in `argocd/applications/` (charts) and `configs/` (images). [Renovate](https://docs.renovatebot.com/) checks them weekly and opens pull requests; it never merges. Merging deploys, because ArgoCD syncs `main`. Settings: `.github/renovate.json5`.
+
+Two need more than a merge, so they only appear on Renovate's dashboard issue:
+
+- **k3s**: rebuild the cluster with [k3d-bootstrap/README.md](k3d-bootstrap/README.md).
+- **ArgoCD**: replace all of `configs/setup/argocd/base/argocd-install.yaml` with the new release's `manifests/ha/install.yaml`, keeping the header comment.
 
 ## Accessing Services
 

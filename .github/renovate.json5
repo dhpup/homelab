@@ -1,0 +1,73 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended', ':semanticCommits', 'schedule:weekly'],
+
+  // Merging deploys: ArgoCD syncs main within minutes. A person always decides.
+  automerge: false,
+  prConcurrentLimit: 5,
+
+  // Skip releases younger than 3 days, in case they get pulled. Most container
+  // registries give no release date, so those can't be held back.
+  minimumReleaseAge: '3 days',
+  minimumReleaseAgeBehaviour: 'timestamp-optional',
+
+  // Helm charts. Container images in values.yaml are found by default.
+  argocd: { managerFilePatterns: ['/^argocd/.+\\.ya?ml$/'] },
+
+  customManagers: [
+    {
+      description: 'k3s version of the k3d cluster',
+      customType: 'regex',
+      managerFilePatterns: ['/^k3d-bootstrap/(k3d-config\\.yaml|README\\.md)$/'],
+      matchStrings: ['image: (?<depName>rancher/k3s):(?<currentValue>v[^\\s]+)'],
+      datasourceTemplate: 'docker',
+    },
+    {
+      description: 'ArgoCD, from the source line above the vendored manifest',
+      customType: 'regex',
+      managerFilePatterns: ['/^configs/setup/argocd/base/argocd-install\\.yaml$/'],
+      matchStrings: ['# Source: https://raw\\.githubusercontent\\.com/(?<depName>argoproj/argo-cd)/(?<currentValue>v[^/]+)/'],
+      packageNameTemplate: 'quay.io/argoproj/argocd',
+      datasourceTemplate: 'docker',
+    },
+  ],
+
+  packageRules: [
+    {
+      description: 'This repo itself, which the Applications track at main',
+      matchManagers: ['argocd'],
+      matchDepNames: ['https://github.com/dhpup/homelab.git', 'dhpup/homelab'],
+      enabled: false,
+    },
+    {
+      description: 'One PR for small media app updates; major versions get their own',
+      matchFileNames: ['configs/internal/**', 'configs/external/**'],
+      matchDatasources: ['docker'],
+      matchUpdateTypes: ['minor', 'patch', 'digest'],
+      groupName: 'media apps',
+    },
+    {
+      description: 'linuxserver.io tags: 3.2.1.5871-ls174',
+      matchPackageNames: ['lscr.io/linuxserver/prowlarr'],
+      versioning: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-ls(?<revision>\\d+)$',
+    },
+    {
+      description: 'linuxserver.io tags: v1.6.3-ls377',
+      matchPackageNames: ['lscr.io/linuxserver/bazarr'],
+      versioning: 'regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-ls(?<build>\\d+)$',
+    },
+    {
+      description: 'Stable k3s tags only, no release candidates',
+      matchPackageNames: ['rancher/k3s'],
+      versioning: 'regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-k3s(?<build>\\d+)$',
+      dependencyDashboardApproval: true,
+      prBodyNotes: ['Merging this does **not** upgrade the cluster. It has to be rebuilt: follow `k3d-bootstrap/README.md` from the start.'],
+    },
+    {
+      description: 'A PR would change only the source line, not the manifest',
+      matchPackageNames: ['quay.io/argoproj/argocd'],
+      dependencyDashboardApproval: true,
+      prBodyNotes: ['**Do not merge as is.** This changes only the source line. Replace the whole of `argocd-install.yaml` with the manifest at that URL.'],
+    },
+  ],
+}
