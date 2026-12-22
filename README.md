@@ -45,7 +45,7 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 | App | Description |
 |-----|-------------|
 | [argocd](https://argoproj.github.io/cd/) v3.4.19 | GitOps controller — self-manages from this repo |
-| [cert-manager](https://cert-manager.io/) v1.21.1 | TLS certificates via mkcert (self-signed CA) and Let's Encrypt |
+| [cert-manager](https://cert-manager.io/) v1.21.4 | TLS certificates via mkcert (self-signed CA) and Let's Encrypt |
 | [external-secrets](https://external-secrets.io/) v2.10.0 | Syncs secrets from Infisical Cloud into Kubernetes |
 | external-secrets-store | Deploys the Infisical `ClusterSecretStore` that backs ESO (plain manifests, no chart) |
 | [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) v88.6.1 | Observability — Prometheus, Grafana, Alertmanager, node-exporter, kube-state-metrics |
@@ -69,7 +69,7 @@ The `default` project intentionally uses wildcard source/destination/resource pe
 | [maintainerr](https://github.com/Maintainerr/Maintainerr) v3.34.0 | Rule-based media cleanup and rotation for Plex/Jellyfin libraries |
 | [prowlarr](https://prowlarr.com/) v3.1.0 | Indexer manager — syncs indexers to Radarr and Sonarr |
 | [radarr](https://radarr.video/) v7.1.1 | Movie library automation (root: `/homelab-storage/movies`) |
-| [recyclarr](https://recyclarr.dev/) v9.1.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
+| [recyclarr](https://recyclarr.dev/) v9.2.0 | Scheduled CronJob — syncs [Trash Guides](https://trash-guides.info/) quality definitions, custom formats, and profiles into Radarr/Sonarr |
 | [sonarr](https://sonarr.tv/) v5.0.0 | TV series library automation (root: `/homelab-storage/tv`) |
 | [unpackerr](https://github.com/unpackerr/unpackerr) v1.1.1 | Unpacks completed downloads and notifies Radarr/Sonarr |
 
@@ -160,7 +160,7 @@ kubectl -n recyclarr create job --from=cronjob/recyclarr recyclarr-manual
 kubectl -n recyclarr logs job/recyclarr-manual
 ```
 
-> Running `9.1.0`. (Historical: earlier 8.x releases defaulted their config-templates source to the upstream `v8` branch, whose includes registry was empty — that branch was merged into `master` 2026-08-07 and deleted, so 8.x/9.x work out of the box.)
+> Running `9.2.0`. (Historical: earlier 8.x releases defaulted their config-templates source to the upstream `v8` branch, whose includes registry was empty — that branch was merged into `master` 2026-08-07 and deleted, so 8.x/9.x work out of the box.)
 
 ## Monitoring
 

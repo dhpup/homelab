@@ -10,7 +10,7 @@ controllers:
       main:
         image:
           repository: lscr.io/linuxserver/prowlarr
-          tag: 3.1.0.5799-ls173
+          tag: 3.2.1.5871-ls174
           pullPolicy: IfNotPresent
         env:
           TZ: UTC
