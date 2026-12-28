@@ -21,7 +21,7 @@ spec:
     # The grafana/helm-charts chart is Enterprise-only since March 2026; the
     # open-source chart lives here now.
     repoURL: https://grafana-community.github.io/helm-charts
-    targetRevision: 22.6.0
+    targetRevision: 22.6.1
     helm:
       valueFiles:
       - $values/configs/setup/loki/values.yaml
