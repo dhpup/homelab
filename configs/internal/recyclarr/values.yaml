@@ -19,7 +19,7 @@ controllers:
           # 8.x tracks the config-templates `master` registry (the `v8` branch
           # merged into master 2026-08-07 and was deleted); full TRaSH templates
           # replace the old per-include registry.
-          tag: "9.3.0"
+          tag: "9.4.0"
           pullPolicy: IfNotPresent
         # args, not command: the image's entrypoint must run. It makes a one-off
         # `recyclarr sync` start its own temporary server (9.x is client/server).
