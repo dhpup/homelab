@@ -54,6 +54,9 @@ prometheus:
     ruleSelectorNilUsesHelmValues: false
     probeSelectorNilUsesHelmValues: false
     scrapeConfigSelectorNilUsesHelmValues: false
+    # Endpoints is deprecated since Kubernetes 1.33. Goes together with
+    # prometheusOperator.kubeletEndpointSliceEnabled below.
+    serviceDiscoveryRole: EndpointSlice
 
 # --- Alertmanager ---
 alertmanager:
@@ -106,6 +109,9 @@ grafana:
     storageClassName: local-path
     accessModes: ["ReadWriteOnce"]
     size: 2Gi
+  # The sidecars share the pod's network, so each needs its own health port
+  sidecar:
+    useUniqueHealthPorts: true
   # Hard CPU ceiling so a unified-storage/SQLite migration storm can never
   # again spin Grafana up to ~all host cores. Idle use is ~70m; 2 cores is
   # ample headroom for dashboard loads and migrations.
@@ -147,6 +153,8 @@ grafana:
 
 # --- Supporting components ---
 prometheusOperator:
+  kubeletEndpointsEnabled: false
+  kubeletEndpointSliceEnabled: true
   resources:
     requests:
       cpu: 50m
