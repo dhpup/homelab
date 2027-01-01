@@ -21,7 +21,9 @@ controllers:
           # replace the old per-include registry.
           tag: "9.3.0"
           pullPolicy: IfNotPresent
-        command: ["recyclarr", "sync"]
+        # args, not command: the image's entrypoint must run. It makes a one-off
+        # `recyclarr sync` start its own temporary server (9.x is client/server).
+        args: ["recyclarr", "sync"]
         env:
           TZ: UTC
         envFrom:
