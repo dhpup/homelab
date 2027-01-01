@@ -6,8 +6,8 @@
   automerge: false,
   prConcurrentLimit: 5,
 
-  // Skip releases younger than 3 days, in case they get pulled. Most container
-  // registries give no release date, so those can't be held back.
+  // Skip releases younger than 3 days, in case they get pulled. Only Helm
+  // charts and Docker Hub images give a release date; see packageRules.
   minimumReleaseAge: '3 days',
   minimumReleaseAgeBehaviour: 'timestamp-optional',
 
@@ -33,6 +33,12 @@
   ],
 
   packageRules: [
+    {
+      description: 'These registries publish no release dates, so the wait cannot apply and only logs a warning',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['ghcr.io/**', 'lscr.io/**', 'quay.io/**'],
+      minimumReleaseAge: null,
+    },
     {
       description: 'This repo itself, which the Applications track at main',
       matchManagers: ['argocd'],
